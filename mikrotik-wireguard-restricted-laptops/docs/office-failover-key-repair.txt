@@ -1,0 +1,22 @@
+# Use in the office: let a laptop through the Hotspot and resolve the DDNS name to the router
+/ip hotspot ip-binding add mac-address=<laptop MAC> type=bypassed comment="Restricted laptop"
+/ip dns static add name=<router DDNS name> address=192.168.10.1
+
+# Optional recursive failover routes (affects the whole office; Safe Mode, out of hours)
+/ip route
+add dst-address=0.0.0.0/0 gateway=208.67.222.222 target-scope=30 check-gateway=ping distance=1 comment="WAN1 default (recursive)"
+add dst-address=0.0.0.0/0 gateway=9.9.9.9 target-scope=30 check-gateway=ping distance=2 comment="WAN2 default (recursive)"
+
+# Replace a laptop's key after a new tunnel is created
+/interface wireguard peers set [find allowed-address=10.8.0.13/32] public-key="<new public key>"
+
+# Laptop tunnel stuck on Deactivating (elevated PowerShell)
+sc.exe query 'WireGuardTunnel$office_vpn3'
+sc.exe stop 'WireGuardTunnel$office_vpn3'
+sc.exe delete 'WireGuardTunnel$office_vpn3'
+Restart-Service WireGuardManager
+
+# Router backup before and after the project
+/system backup save name=before-restricted-vpn
+/export hide-sensitive file=before-restricted-vpn
+/system backup save name=after-restricted-vpn

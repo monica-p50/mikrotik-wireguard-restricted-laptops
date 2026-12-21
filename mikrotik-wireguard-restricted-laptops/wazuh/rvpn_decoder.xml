@@ -1,0 +1,8 @@
+<decoder name="rvpn">
+  <prematch type="pcre2">^RVPN\s+rvpn: in:</prematch>
+</decoder>
+<decoder name="rvpn-fields">
+  <parent>rvpn</parent>
+  <regex type="pcre2">in:(\S+) out:(\S+), connection-state:(\S+) proto (\w+).*?, (\d+\.\d+\.\d+\.\d+):(\d+)->(\d+\.\d+\.\d+\.\d+):(\d+)</regex>
+  <order>in_if,out_if,conn_state,protocol,srcip,srcport,dstip,dstport</order>
+</decoder>

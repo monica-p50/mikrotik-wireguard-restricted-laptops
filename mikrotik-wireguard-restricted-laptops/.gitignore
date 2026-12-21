@@ -1,0 +1,10 @@
+# never commit secrets or access sheets
+*.pdf
+*.env
+*.key
+*.pem
+*credentials*
+*password*
+*.tgz
+*.bak*
+node_modules/

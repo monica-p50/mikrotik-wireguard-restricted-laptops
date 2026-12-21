@@ -1,0 +1,16 @@
+# Sysmon on a laptop (elevated PowerShell; adds program, network and DNS detail)
+Invoke-WebRequest https://download.sysinternals.com/files/Sysmon.zip -OutFile "$env:TEMP\Sysmon.zip"
+Expand-Archive "$env:TEMP\Sysmon.zip" "$env:TEMP\Sysmon" -Force
+Invoke-WebRequest https://raw.githubusercontent.com/SwiftOnSecurity/sysmon-config/master/sysmonconfig-export.xml -OutFile "$env:TEMP\Sysmon\sysmonconfig.xml"
+& "$env:TEMP\Sysmon\Sysmon64.exe" -accepteula -i "$env:TEMP\Sysmon\sysmonconfig.xml"
+
+# VPS: allow the router to send syslog and mirrored packets, read the mirror
+ufw status
+ufw allow from 10.9.0.2 to any port 514 proto udp
+ufw allow from 10.9.0.2 to any port 37008 proto udp
+apt install -y tshark
+tcpdump -ni wg0 udp port 37008 -c 5
+tshark -l -i wg0 -f "udp port 37008" -d udp.port==37008,tzsp -Y "dns.flags.response==0 or tls.handshake.type==1 or http.request" -E occurrence=l -T fields -e frame.time -e ip.src -e dns.qry.name -e tls.handshake.extensions_server_name -e http.host
+
+# VPS: keep archives for 90 days
+echo '0 3 * * * root find /var/ossec/logs/archives -type f -mtime +90 -delete' > /etc/cron.d/wazuh-archive-retention

@@ -1,0 +1,7 @@
+<group name="rvpn,tvm,">
+  <rule id="100490" level="3">
+    <decoded_as>rvpn</decoded_as>
+    <description>TVM laptop connection $(srcip) to $(dstip):$(dstport) $(protocol)</description>
+    <group>tvm_connection,</group>
+  </rule>
+</group>

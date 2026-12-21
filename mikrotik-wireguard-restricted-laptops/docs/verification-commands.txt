@@ -1,0 +1,35 @@
+# Router checks
+/interface wireguard peers print detail where name~"Restricted"
+/ip firewall address-list print where list=restricted-vpn
+/ip firewall connection print count-only where src-address~"10.8.0.12"
+/ip firewall filter print stats where comment~"RVPN"
+/ip firewall filter print stats where chain=rvpn and action=log
+/system logging print where action=memory
+/system resource print
+/ip cloud print
+
+# Laptop checks (elevated PowerShell)
+(Get-NetFirewallProfile -Name Public).DefaultOutboundAction
+Get-NetFirewallRule -DisplayName "VPNONLY*" | Select DisplayName,Enabled
+schtasks /query /tn "UndoLockdown"
+Get-Service 'WireGuardTunnel$office_vpn' | Select Name,Status,StartType
+net localgroup administrators
+Test-NetConnection 192.168.10.21 -Port 445
+Test-NetConnection 192.168.10.21 -Port 3389
+(Get-CimInstance Win32_OperatingSystem).Caption
+Get-WinEvent -FilterHashtable @{LogName='Security';Id=4688} -MaxEvents 3 | Select TimeCreated
+Get-WinEvent -LogName Microsoft-Windows-DNS-Client/Operational -MaxEvents 3 | Select TimeCreated,Id
+
+# Office PC checks
+Get-SmbShare
+Get-SmbShareAccess -Name share_work
+icacls "E:\share_work"
+
+# VPS checks
+grep RVPN /var/ossec/logs/archives/archives.log | tail -3
+grep -c '"id":"100490"' /var/ossec/logs/alerts/alerts.json
+/var/ossec/bin/wazuh-logtest
+/var/ossec/bin/agent_control -l
+ss -ulnp | grep 514
+journalctl -u soclab -n 20 --no-pager
+df -h /var/ossec

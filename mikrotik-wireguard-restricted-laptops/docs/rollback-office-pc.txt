@@ -1,0 +1,5 @@
+# 3. On the office PC
+Remove-SmbShare -Name "share_work" -Force
+Remove-NetFirewallRule -DisplayName "SMB from restricted laptop"
+net user share_work /delete
+icacls "E:\share_work" /inheritance:e

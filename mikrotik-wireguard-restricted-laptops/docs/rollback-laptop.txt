@@ -1,0 +1,9 @@
+# 1. On the laptop (elevated PowerShell, at the laptop)
+Set-NetFirewallProfile -Profile Domain,Private,Public -DefaultOutboundAction Allow
+Get-NetFirewallRule -DisplayName "VPNONLY*" | Remove-NetFirewallRule
+schtasks /delete /tn "UndoLockdown" /f
+Remove-Item "HKLM:\SOFTWARE\Policies\Google\Chrome\URLBlocklist" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item "HKLM:\SOFTWARE\Policies\Microsoft\Edge\URLBlocklist" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-ItemProperty "HKLM:\SOFTWARE\Policies\Google\Chrome" -Name DnsOverHttpsMode,BuiltInDnsClientEnabled,IncognitoModeAvailability -ErrorAction SilentlyContinue
+Remove-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Edge" -Name DnsOverHttpsMode,BuiltInDnsClientEnabled,InPrivateModeAvailability -ErrorAction SilentlyContinue
+# then delete the tunnel in the WireGuard window

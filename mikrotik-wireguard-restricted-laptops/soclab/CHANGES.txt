@@ -1,0 +1,12 @@
+TVM Devices page: files changed in /opt/soclab (package tvm-update.tgz, source not reproduced here)
+
+src/tvm.js       NEW. Device list kept in the kv table (key tvm_devices); sessions from vpn_connect and
+                 vpn_disconnect rows; connections from tvm_conn rows; websites from dns_visits;
+                 Windows rows from the agent name. Routes: GET /api/tvm and POST /api/tvm/devices (admin).
+src/parse.js     Rule 100490 becomes an event of kind tvm_conn, source tvm (kept apart from the office router).
+src/ingest.js    tvm_conn is counted per minute and stored without a summary.
+src/view.js      Group, source label and one-line text for tvm_conn.
+src/api.js       One line mounts the tvm module.
+public/app.js    Side-panel item TVM Devices, the page with cards and tabs, and the Edit devices box.
+test/tvm.test.js New test: counting, device list, detail tabs and saving devices.
+install.sh       Backs up the six files, installs, checks syntax, restarts soclab, prints the rollback line.

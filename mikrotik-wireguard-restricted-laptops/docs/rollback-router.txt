@@ -1,0 +1,15 @@
+# 2. On the router (Safe Mode on). Replace the names and address for one laptop.
+/interface wireguard peers remove [find name="Restricted-Laptop2"]
+/ip firewall address-list remove [find list=restricted-vpn address=10.8.0.12]
+/ip firewall filter remove [find comment="RVPN: SMB laptop2 to office PC"]
+
+# Whole project (after every laptop has been reverted)
+/ip firewall filter remove [find comment~"RVPN"]
+/ip firewall mangle remove [find comment~"RVPN"]
+/ip firewall layer7-protocol remove [find name=rvpn-blocked]
+/ip firewall address-list remove [find list=restricted-vpn]
+/ip firewall address-list remove [find list=private-ranges]
+/interface wireguard peers remove [find name~"Restricted-Laptop"]
+
+# Last resort: restore the backup taken before the project (this also undoes later changes)
+/system backup load name=before-restricted-vpn
